@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CrediWise — Smart Loans. Wise Choices. Better Futures.</title>
+  
+  <!-- Premium Subtle Typography (DM Sans & Plus Jakarta Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- Dynamic Moving Attractions Background Canvas -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Unified Clean Application Master Header -->
+  <header class="app-header">
+    <div class="header-main-bar">
+      <!-- Left: Logo & Core Navigation Buttons -->
+      <div class="header-left-group">
+        <div class="brand" onclick="app.navigate('#/')">
+          <img src="assets/images/crediwise_logo.png" alt="CrediWise Logo" class="brand-logo-img" />
+          <span class="brand-name-text">CrediWise</span>
+        </div>
+
+        <!-- Dedicated Loan Schemes Dropdown Button (Left Aligned) -->
+        <div class="schemes-dropdown-wrapper" id="schemesDropdownWrapper">
+          <button type="button" class="nav-dropdown-btn schemes-btn" onclick="app.toggleSchemesDropdown(event)">
+            <span><i data-lucide="layers"></i> Loan Schemes</span>
+            <span class="dropdown-chevron"><i data-lucide="chevron-down"></i></span>
+          </button>
+          <div class="schemes-dropdown-menu" id="schemesDropdownMenu">
+            <div class="dropdown-section-title">Explore 6 Dedicated Credit Schemes</div>
+            <a href="#/schemes/home-loan" class="dropdown-item" onclick="app.closeSchemesDropdown()">
+              <span class="dropdown-icon"><i data-lucide="home"></i></span>
+              <div>
+                <div class="item-title">Home Loan</div>
+                <div class="item-sub">From 8.50% p.a. • Up to 30 yrs</div>
+              </div>
+            </a>
+            <a href="#/schemes/personal-loan" class="dropdown-item" onclick="app.closeSchemesDropdown()">
+              <span class="dropdown-icon"><i data-lucide="user"></i></span>
+              <div>
+                <div class="item-title">Personal Loan</div>
+                <div class="item-sub">From 9.50% p.a. • Up to 5 yrs</div>
+              </div>
+            </a>
+            <a href="#/schemes/vehicle-loan" class="dropdown-item" onclick="app.closeSchemesDropdown()">
+              <span class="dropdown-icon"><i data-lucide="car"></i></span>
+              <div>
+                <div class="item-title">Vehicle Loan</div>
+                <div class="item-sub">From 8.90% p.a. • Up to 7 yrs</div>
+              </div>
+            </a>
+            <a href="#/schemes/education-loan" class="dropdown-item" onclick="app.closeSchemesDropdown()">
+              <span class="dropdown-icon"><i data-lucide="graduation-cap"></i></span>
+              <div>
+                <div class="item-title">Education Loan</div>
+                <div class="item-sub">From 9.15% p.a. • Moratorium incl.</div>
+              </div>
+            </a>
+            <a href="#/schemes/business-loan" class="dropdown-item" onclick="app.closeSchemesDropdown()">
+              <span class="dropdown-icon"><i data-lucide="briefcase"></i></span>
+              <div>
+                <div class="item-title">Business Loan</div>
+                <div class="item-sub">From 11.25% p.a. • Up to ₹1 Cr</div>
+              </div>
+            </a>
+            <a href="#/schemes/gold-loan" class="dropdown-item" onclick="app.closeSchemesDropdown()">
+              <span class="dropdown-icon"><i data-lucide="coins"></i></span>
+              <div>
+                <div class="item-title">Gold Loan</div>
+                <div class="item-sub">From 8.25% p.a. • Instant Disbursal</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Check Eligibility Button (Left Aligned) -->
+        <button type="button" class="btn btn-primary btn-sm header-elig-btn" onclick="app.navigate('#/eligibility')">
+          <i data-lucide="zap"></i> Check Eligibility
+        </button>
+      </div>
+
+      <!-- Right: User Account & Profile Controls -->
+      <div class="header-controls">
+        <!-- Unauthenticated Sign In Button (Shown when logged out) -->
+        <button type="button" class="btn btn-dark btn-sm header-login-btn" id="headerLoginBtn" onclick="app.navigate('#/login')" style="display: inline-flex;">
+          <i data-lucide="user"></i> Login
+        </button>
+
+        <!-- Authenticated User Profile Avatar Popover Menu (Shown when logged in) -->
+        <div class="user-profile-wrapper" id="navUserControls" style="display: none;">
+          <button type="button" class="profile-avatar-btn" id="headerAvatarBtn" onclick="app.toggleProfileDropdown(event)" title="User Profile">
+            <span id="headerAvatarInitials">U</span>
+          </button>
+
+          <div class="profile-popover-menu" id="userProfileDropdown">
+            <div class="popover-user-info">
+              <div class="popover-avatar" id="popoverAvatar">U</div>
+              <div>
+                <div class="popover-user-name" id="popoverUserName">User Name</div>
+                <div class="popover-user-email" id="popoverUserEmail">user@example.com</div>
+                <span class="popover-role-badge" id="popoverUserRole">Regular User</span>
+              </div>
+            </div>
+
+            <div class="dropdown-divider"></div>
+
+            <button type="button" class="dropdown-item" id="popoverDashboardBtn" onclick="app.navigateToUserDashboard()">
+              <span class="dropdown-icon"><i data-lucide="layout-dashboard"></i></span>
+              <div>
+                <div class="item-title">My Dashboard</div>
+                <div class="item-sub">Manage applications & loans</div>
+              </div>
+            </button>
+
+            <button type="button" class="dropdown-item logout-item" onclick="app.logout()">
+              <span class="dropdown-icon"><i data-lucide="log-out"></i></span>
+              <div>
+                <div class="item-title" style="color:var(--rose);">Sign Out</div>
+                <div class="item-sub">End current session</div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main View Container -->
+  <main class="main-container">
+
+    <!-- 0. COMMERCIAL BANKING HOME VIEW (#/ or #/home) -->
+    <section class="view-section" id="viewHome">
+      <!-- Logged-In User Banner Container -->
+      <div id="homeUserWelcomeBanner"></div>
+
+      <!-- Hero Banner (Reference Screenshot Style) -->
+      <div class="home-hero-banner">
+        <div class="hero-text-col">
+          <h1 class="hero-heading">
+            <span class="hero-italic">open</span> to your aspirations<br>
+            <span class="hero-italic">open</span> to your financial growth
+          </h1>
+          <p class="hero-subtext">Guiding you to achieve your credit & financial endeavors with AI-driven personalized loans</p>
+
+          <div class="hero-actions-group" style="display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap;">
+            <button class="btn btn-primary" onclick="app.navigate('#/eligibility')">
+              <i data-lucide="zap"></i> Check AI Eligibility
+            </button>
+            <button class="btn btn-secondary" onclick="app.toggleSchemesDropdown(event)">
+              <i data-lucide="layers"></i> Explore 6 Schemes ▾
+            </button>
+          </div>
+        </div>
+
+        <!-- Featured Home Loan Image Banner (User Uploaded Image) -->
+        <div class="home-hero-image-side">
+          <img src="assets/images/loan_home_banner.jpg" alt="Institutional Banking & Loans" class="home-main-loan-img" onerror="this.src='https://images.unsplash.com/photo-1556742049-0a670fc80789?auto=format&fit=crop&w=800&q=80';" />
+          <div class="hero-img-badge"><i data-lucide="zap"></i> Instant Loan Disbursal</div>
+        </div>
+      </div>
+
+      <!-- Commercial Loan Products Grid -->
+      <div class="home-products-section">
+        <h2 class="section-title"><i data-lucide="award"></i> Prime Loan Products & Rates (6 Credit Schemes)</h2>
+        <div class="home-products-grid">
+
+          <div class="home-prod-card" onclick="app.navigate('#/schemes/home-loan')" style="cursor:pointer;">
+            <div class="prod-badge">Popular</div>
+            <div class="prod-icon"><i data-lucide="home"></i></div>
+            <h3>Home Loan</h3>
+            <div class="prod-rate">Starting at <strong>8.50% p.a.</strong></div>
+            <p class="prod-desc">Tenure up to 30 years with zero prepayment penalties and tax benefits under Section 24.</p>
+            <div class="prod-actions">
+              <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); app.navigate('#/schemes/home-loan');">View Details</button>
+              <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); app.fillSchemeAndApply('home_loan');">Apply Now →</button>
+            </div>
+          </div>
+
+          <div class="home-prod-card" onclick="app.navigate('#/schemes/personal-loan')" style="cursor:pointer;">
+            <div class="prod-badge">Instant Sanction</div>
+            <div class="prod-icon"><i data-lucide="user"></i></div>
+            <h3>Personal Loan</h3>
+            <div class="prod-rate">Starting at <strong>9.50% p.a.</strong></div>
+            <p class="prod-desc">Instant disbursal up to ₹50 Lakhs for home renovation, travel, medical emergencies or wedding.</p>
+            <div class="prod-actions">
+              <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); app.navigate('#/schemes/personal-loan');">View Details</button>
+              <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); app.fillSchemeAndApply('personal_loan');">Apply Now →</button>
+            </div>
+          </div>
+
+          <div class="home-prod-card" onclick="app.navigate('#/schemes/vehicle-loan')" style="cursor:pointer;">
+            <div class="prod-badge">Low Interest</div>
+            <div class="prod-icon"><i data-lucide="car"></i></div>
+            <h3>Vehicle Loan</h3>
+            <div class="prod-rate">Starting at <strong>8.90% p.a.</strong></div>
+            <p class="prod-desc">100% on-road financing for new cars and two-wheelers with flexible tenure options.</p>
+            <div class="prod-actions">
+              <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); app.navigate('#/schemes/vehicle-loan');">View Details</button>
+              <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); app.fillSchemeAndApply('vehicle_loan');">Apply Now →</button>
+            </div>
+          </div>
+
+          <div class="home-prod-card" onclick="app.navigate('#/schemes/education-loan')" style="cursor:pointer;">
+            <div class="prod-badge">Higher Studies</div>
+            <div class="prod-icon"><i data-lucide="graduation-cap"></i></div>
+            <h3>Education Loan</h3>
+            <div class="prod-rate">Starting at <strong>9.15% p.a.</strong></div>
+            <p class="prod-desc">Cover tuition fees and living expenses for Indian and foreign university degree programs.</p>
+            <div class="prod-actions">
+              <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); app.navigate('#/schemes/education-loan');">View Details</button>
+              <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); app.fillSchemeAndApply('education_loan');">Apply Now →</button>
+            </div>
+          </div>
+
+          <div class="home-prod-card" onclick="app.navigate('#/schemes/business-loan')" style="cursor:pointer;">
+            <div class="prod-badge">Higher Limit</div>
+            <div class="prod-icon"><i data-lucide="briefcase"></i></div>
+            <h3>Business Loan</h3>
+            <div class="prod-rate">Starting at <strong>11.25% p.a.</strong></div>
+            <p class="prod-desc">Collateral-free working capital funding up to ₹1 Crore for MSMEs and self-employed professionals.</p>
+            <div class="prod-actions">
+              <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); app.navigate('#/schemes/business-loan');">View Details</button>
+              <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); app.fillSchemeAndApply('business_loan');">Apply Now →</button>
+            </div>
+          </div>
+
+          <div class="home-prod-card" onclick="app.navigate('#/schemes/gold-loan')" style="cursor:pointer;">
+            <div class="prod-badge">Instant Disbursal</div>
+            <div class="prod-icon"><i data-lucide="coins"></i></div>
+            <h3>Gold Loan</h3>
+            <div class="prod-rate">Starting at <strong>7.90% p.a.</strong></div>
+            <p class="prod-desc">Quick cash backed by 18-24K gold ornaments with minimal paperwork and secure vault storage.</p>
+            <div class="prod-actions">
+              <button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); app.navigate('#/schemes/gold-loan');">View Details</button>
+              <button class="btn btn-primary btn-sm" onclick="event.stopPropagation(); app.fillSchemeAndApply('gold_loan');">Apply Now →</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Sticky Commercial Bottom CTA Bar (Axis Bank reference style) -->
+      <div class="home-sticky-bottom-bar">
+        <div class="sticky-bar-content">
+          <div class="sticky-icon"><i data-lucide="zap"></i></div>
+          <div class="sticky-text">
+            <strong>Check your personalized loan eligibility instantly with AI underwriting</strong>
+            <span>Calculate EMIs across 15+ financial parameters in seconds</span>
+          </div>
+          <button class="btn btn-primary" onclick="app.navigate('#/eligibility')">
+            Calculate My Rates Now →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. LOGIN VIEW (#/login) -->
+    <section class="view-section" id="viewLogin">
+      <div class="auth-wrapper">
+        <div class="auth-card">
+          <div class="auth-header">
+            <h1>Welcome Back</h1>
+            <p>Sign in to manage loan applications & credit accounts</p>
+          </div>
+
+          <!-- Quick Demo Credentials Fill -->
+          <div class="demo-credentials-box">
+            <h4><i data-lucide="shield-check"></i> Quick Demo Access</h4>
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.5rem;">Select role to pre-fill credentials:</div>
+            <div class="demo-btns" style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:0.5rem;">
+              <button type="button" class="btn-demo-fill active" id="btnRoleUser" onclick="app.fillDemoUser()"><i data-lucide="user"></i> Borrower</button>
+              <button type="button" class="btn-demo-fill" id="btnRoleBank" onclick="app.fillDemoBankAdmin('SBI')"><i data-lucide="landmark"></i> Bank Admin</button>
+              <button type="button" class="btn-demo-fill" id="btnRoleSystem" onclick="app.fillDemoSystemAdmin()"><i data-lucide="shield"></i> System Admin</button>
+            </div>
+          </div>
+
+          <form id="loginForm" onsubmit="app.handleLogin(event)">
+            <!-- Bank Institution Selector (Visible for System Admin Login) -->
+            <div class="form-group" id="loginBankSelectContainer" style="display:none;">
+              <label class="form-label" for="loginBankSelector">Select Bank Institution</label>
+              <select id="loginBankSelector" class="input-control" onchange="app.handleBankSelectChange(this.value)">
+                <option value="SBI">State Bank of India (SBI)</option>
+                <option value="HDFC">HDFC Bank</option>
+                <option value="ICICI">ICICI Bank</option>
+                <option value="AXIS">Axis Bank</option>
+                <option value="KOTAK">Kotak Mahindra Bank</option>
+                <option value="BOB">Bank of Baroda</option>
+                <option value="UNION">Union Bank of India</option>
+                <option value="TATA">Tata Capital</option>
+                <option value="BAJAJ">Bajaj Finance</option>
+                <option value="MUTHOOT">Muthoot Finance</option>
+                <option value="LIC">LIC Housing Finance</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="loginEmail">Email Address</label>
+              <input type="email" id="loginEmail" class="input-control" placeholder="name@example.com" required value="ravi@example.com" oninput="app.checkLoginEmailRole(this.value)">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="loginPassword">Password</label>
+              <input type="password" id="loginPassword" class="input-control" placeholder="••••••••" required value="MyPass@123">
+            </div>
+
+            <!-- Bank Passkey Input (Dynamic for Bank Administrators) -->
+            <div class="form-group" id="loginPasskeyContainer" style="display:none;">
+              <label class="form-label" for="loginBankPasskey">Bank Institutional Passkey (3-Factor Required)</label>
+              <input type="password" id="loginBankPasskey" class="input-control" placeholder="e.g. SBI@Pass#2026" autocomplete="off">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" style="margin-top: 1rem;">
+              Sign In
+            </button>
+          </form>
+
+          <div class="auth-switch-link">
+            Don't have an account? <a href="#/register">Register here</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. REGISTER VIEW (#/register) -->
+    <section class="view-section" id="viewRegister">
+      <div class="auth-wrapper">
+        <div class="auth-card">
+          <div class="auth-header">
+            <h1>Create Account</h1>
+            <p>Apply for home, personal, auto, education, business or gold loans in minutes</p>
+          </div>
+
+          <form id="registerForm" onsubmit="app.handleRegister(event)">
+            <div class="form-group">
+              <label class="form-label" for="regFullName">Full Name</label>
+              <input type="text" id="regFullName" class="input-control" placeholder="Ravi Kumar" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="regEmail">Email Address</label>
+              <input type="email" id="regEmail" class="input-control" placeholder="ravi@example.com" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="regPhone">Phone Number</label>
+              <input type="tel" id="regPhone" class="input-control" placeholder="9876543210" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="regPassword">Password</label>
+              <input type="password" id="regPassword" class="input-control" placeholder="MyPass@123" required minlength="6">
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full" style="margin-top: 1rem;">
+              Create Account
+            </button>
+          </form>
+
+          <div class="auth-switch-link">
+            Already registered? <a href="#/login">Sign in here</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SCHEMES VIEW (#/schemes) -->
+    <section class="view-section" id="viewSchemes">
+      <div class="dashboard-header">
+        <div class="dashboard-title">
+          <h1>Loan Schemes & Policy Guidelines</h1>
+          <p>Explore RBI-compliant credit products, interest rate slabs, and required document checklists.</p>
+        </div>
+        <a href="#/eligibility" class="btn btn-primary">
+          <i data-lucide="calculator"></i> Calculate My Eligibility <i data-lucide="arrow-right"></i>
+        </a>
+      </div>
+      <div id="schemesContainer"></div>
+    </section>
+
+    <!-- 4. ELIGIBILITY CALCULATOR VIEW (#/eligibility) -->
+    <section class="view-section" id="viewEligibility">
+      <div class="dashboard-header">
+        <div class="dashboard-title">
+          <h1>Institutional Credit & Loan Recommendation Engine</h1>
+          <p>Instant eligibility assessment & personalized interest rate engine.</p>
+        </div>
+      </div>
+
+      <!-- Standard Eligibility Policy Rules Banner -->
+      <div class="eligibility-rules-banner">
+        <div class="rules-header">
+          <span class="rules-icon"><i data-lucide="clipboard-list"></i></span>
+          <strong>Standard Credit Eligibility Guidelines</strong>
+        </div>
+        <div class="rules-grid">
+          <div class="rule-chip"><i data-lucide="user"></i> Age: <strong>21 - 65 yrs</strong></div>
+          <div class="rule-chip"><i data-lucide="bar-chart-3"></i> Min Credit Score: <strong>600 CIBIL</strong></div>
+          <div class="rule-chip"><i data-lucide="banknote"></i> Min Monthly Income: <strong>₹20,000</strong></div>
+          <div class="rule-chip"><i data-lucide="trending-down"></i> Max EMI Ratio: <strong>65% of Income</strong></div>
+          <div class="rule-chip"><i data-lucide="binary"></i> Max Active Loans: <strong>5</strong></div>
+          <div class="rule-chip"><i data-lucide="clock"></i> Min Employment: <strong>6 mos (0.5 yrs)</strong></div>
+          <div class="rule-chip"><i data-lucide="building-2"></i> Business Loan: <strong>Self Employed / Business Owner</strong></div>
+        </div>
+      </div>
+
+      <div class="eligibility-card">
+        <form id="eligibilityForm" onsubmit="app.handleCheckEligibility(event)">
+          
+          <!-- Row 1: Personal & Location Details -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="elAge">Applicant Age (years)</label>
+              <input type="number" id="elAge" class="input-control" value="35" min="18" max="70" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="elCity">City Name</label>
+              <input type="text" id="elCity" class="input-control" value="Mumbai" placeholder="e.g. Mumbai, Delhi, Bengaluru" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="elEmployment">Employment Type</label>
+              <select id="elEmployment" class="input-control" required>
+                <option value="SALARIED">Salaried</option>
+                <option value="SELF_EMPLOYED">Self Employed</option>
+                <option value="BUSINESS_OWNER">Business Owner</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Row 2: Financial & Income Details -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="elIncomeType">Income Type</label>
+              <select id="elIncomeType" class="input-control" required>
+                <option value="FIXED">Fixed Income</option>
+                <option value="VARIABLE">Variable Income</option>
+                <option value="MIXED">Mixed Income</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="elMonthlyIncome">Monthly Income (₹)</label>
+              <input type="number" id="elMonthlyIncome" class="input-control" value="90000" min="1" step="any" required placeholder="Enter monthly income">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="elExistingEmi">Existing Monthly EMIs (₹)</label>
+              <input type="number" id="elExistingEmi" class="input-control" value="8000" min="0" step="any" required placeholder="Enter existing EMIs">
+            </div>
+          </div>
+
+          <!-- Row 3: Credit Profile & Liabilities -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="elActiveLoans">Number of Active Loans</label>
+              <input type="number" id="elActiveLoans" class="input-control" value="1" min="0" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="elCcOutstanding">Credit Card Outstanding (₹)</label>
+              <input type="number" id="elCcOutstanding" class="input-control" value="15000" min="0" step="any" required placeholder="Enter credit card outstanding">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="elCreditScore">CIBIL Credit Score (300-900)</label>
+              <input type="number" id="elCreditScore" class="input-control" value="780" min="300" max="900" required>
+            </div>
+          </div>
+
+          <!-- Row 4: Work Experience & Duration -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="elTotalExp">Total Work Experience (Years)</label>
+              <input type="number" id="elTotalExp" class="input-control" value="10.0" min="0" step="0.5" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="elCurrentDuration">Current Employment Duration (Years)</label>
+              <input type="number" id="elCurrentDuration" class="input-control" value="4.0" min="0" step="0.5" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="elRequestedAmount">Requested Loan Amount (₹)</label>
+              <input type="number" id="elRequestedAmount" class="input-control" value="500000" min="1" step="any" required placeholder="e.g. 25000, 500000">
+            </div>
+          </div>
+
+          <!-- Row 5: Loan Preferences & Purpose -->
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="elTenure">Preferred Tenure (Months)</label>
+              <input type="number" id="elTenure" class="input-control" value="36" min="6" max="360" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="elLoanPurpose">Loan Purpose (6 Primary Schemes)</label>
+              <select id="elLoanPurpose" class="input-control" required>
+                <option value="home_loan">Home Loan</option>
+                <option value="personal_loan">Personal Loan</option>
+                <option value="vehicle_loan">Vehicle Loan</option>
+                <option value="education_loan">Education Loan</option>
+                <option value="business_loan">Business Loan</option>
+                <option value="gold_loan">Gold Loan</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="elPrimaryPref">Primary Preference</label>
+              <select id="elPrimaryPref" class="input-control" required>
+                <option value="LOWEST_EMI">Lowest Monthly EMI</option>
+                <option value="LOWEST_TOTAL_COST">Lowest Total Cost</option>
+                <option value="SHORTEST_TENURE">Shortest Tenure</option>
+                <option value="REQUIRED_AMOUNT">Get Full Amount</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full" style="margin-top:1rem;">
+            <i data-lucide="zap"></i> Calculate Personalised Loan Offers
+          </button>
+        </form>
+      </div>
+
+      <div id="eligibilityResultsContainer" style="margin-top: 2rem;"></div>
+    </section>
+
+    <!-- 5. USER DASHBOARD VIEW (#/user-dashboard) -->
+    <section class="view-section" id="viewUserDashboard">
+      <div class="dashboard-header">
+        <div class="dashboard-title">
+          <h1>My Loan Dashboard</h1>
+          <p>Track your submitted applications, upload verification documents, and review sanction notes.</p>
+        </div>
+        <button class="btn btn-primary" onclick="app.showModal('applyLoanModal')">
+          <i data-lucide="plus"></i> Submit New Application
+        </button>
+      </div>
+
+      <!-- Quick Action Banner -->
+      <div class="user-quick-banner">
+        <div class="banner-txt">
+          <h2>Apply for Personal, Home, Vehicle or Gold Credit</h2>
+          <p>Explore interest rate schemes, calculate your FOIR ratio, or submit a new application.</p>
+        </div>
+        <div class="banner-actions">
+          <a href="#/schemes" class="btn btn-secondary btn-sm"><i data-lucide="file-text"></i> Schemes</a>
+          <a href="#/eligibility" class="btn btn-secondary btn-sm"><i data-lucide="calculator"></i> Calculator</a>
+          <button class="btn btn-primary btn-sm" onclick="app.showModal('applyLoanModal')"><i data-lucide="plus"></i> Apply Now</button>
+        </div>
+      </div>
+
+      <!-- User KPI Summary -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon blue"><i data-lucide="indian-rupee"></i></div>
+          <div class="kpi-details">
+            <span class="kpi-value" id="userTotalApplied">₹0</span>
+            <span class="kpi-label">Total Amount Requested</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon amber"><i data-lucide="clock"></i></div>
+          <div class="kpi-details">
+            <span class="kpi-value" id="userPendingCount">0</span>
+            <span class="kpi-label">Under Review</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon emerald"><i data-lucide="check-circle-2"></i></div>
+          <div class="kpi-details">
+            <span class="kpi-value" id="userApprovedCount">0</span>
+            <span class="kpi-label">Approved Applications</span>
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-icon blue"><i data-lucide="clipboard-list"></i></div>
+          <div class="kpi-details">
+            <span class="kpi-value" id="userActiveCount">0</span>
+            <span class="kpi-label">Total Submissions</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loan Applications List Table -->
+      <div id="userLoansContainer"></div>
+    </section>
+
+    <!-- 6. ADMIN DASHBOARD VIEW (#/admin-dashboard) -->
+    <section class="view-section" id="viewAdminDashboard">
+      <div class="dashboard-header">
+        <div class="dashboard-title">
+          <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.25rem;">
+            <span id="adminBankLogoContainer" style="display:inline-flex; align-items:center;"></span>
+            <h1 id="adminDashboardHeading" style="margin:0;">Bank Underwriting Portal</h1>
+          </div>
+        </div>
+        <a href="#/admin-users" class="btn btn-secondary">
+          <i data-lucide="users"></i> Registered Users Directory
+        </a>
+      </div>
+
+      <!-- Admin System KPIs -->
+      <!-- Bank Selector Dropdown (Super Admin only — shown/hidden by app.js) -->
+      <div id="adminBankSelectorContainer" style="display:none;"></div>
+
+      <!-- Admin System KPIs -->
+      <div class="kpi-grid" id="adminStatsContainer"></div>
+
+      <!-- Per-Scheme Summary Section -->
+      <div id="adminSchemesContainer" style="margin-bottom: 2rem;"></div>
+
+      <!-- Admin Search & Filter Toolbar -->
+      <div class="admin-toolbar">
+        <div class="tab-filters">
+          <button class="tab-btn active" onclick="app.filterAdminLoans('', this)">All Bank Applications</button>
+          <button class="tab-btn" onclick="app.filterAdminLoans('pending', this)"><i data-lucide="clock"></i> Pending Review</button>
+          <button class="tab-btn" onclick="app.filterAdminLoans('approved', this)"><i data-lucide="check-circle"></i> Approved</button>
+          <button class="tab-btn" onclick="app.filterAdminLoans('rejected', this)"><i data-lucide="x-circle"></i> Rejected</button>
+        </div>
+        <div class="search-box">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="adminSearchInput" class="input-control" placeholder="Search applicant name, email..." oninput="app.handleAdminSearch(this.value)">
+        </div>
+      </div>
+
+      <!-- Admin Applications Table -->
+      <div id="adminLoansContainer"></div>
+    </section>
+
+    <!-- 7. ADMIN USERS DIRECTORY VIEW (#/admin-users) -->
+    <section class="view-section" id="viewAdminUsers">
+      <div class="dashboard-header">
+        <div class="dashboard-title">
+          <h1>User Directory</h1>
+          <p>List of registered borrower accounts and profile details.</p>
+        </div>
+        <a href="#/admin-dashboard" class="btn btn-secondary">
+          <i data-lucide="arrow-left"></i> Back to Admin Board
+        </a>
+      </div>
+
+      <div id="adminUsersContainer"></div>
+    </section>
+
+  </main>
+
+  <!-- MODAL 1: CATEGORY-DYNAMIC APPLY FOR LOAN (POST /loans/apply) -->
+  <div class="modal-backdrop" id="applyLoanModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>New Loan Application</h3>
+        <button class="modal-close" onclick="app.hideModal('applyLoanModal')">&times;</button>
+      </div>
+      <form id="applyLoanForm" onsubmit="app.handleApplyLoan(event)">
+        <div class="modal-body">
+          
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="applyBankName">Target Lending Institution</label>
+              <select id="applyBankName" class="input-control" onchange="app.handleApplyBankChange(this.value)">
+                <option value="State Bank of India">State Bank of India (SBI)</option>
+                <option value="HDFC Bank">HDFC Bank</option>
+                <option value="ICICI Bank">ICICI Bank</option>
+                <option value="Axis Bank">Axis Bank</option>
+                <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+                <option value="Bank of Baroda">Bank of Baroda</option>
+                <option value="Union Bank of India">Union Bank of India</option>
+                <option value="Tata Capital">Tata Capital</option>
+                <option value="Bajaj Finance">Bajaj Finance</option>
+                <option value="Muthoot Finance">Muthoot Finance</option>
+                <option value="LIC Housing Finance">LIC Housing Finance</option>
+                <option value="PNB Housing Finance">PNB Housing Finance</option>
+                <option value="HDFC Credila">HDFC Credila</option>
+                <option value="MUDRA (Govt. Scheme)">MUDRA (Govt. Scheme)</option>
+                <option value="KreditBee">KreditBee</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="applySchemeName">Scheme Product Name</label>
+              <input type="text" id="applySchemeName" class="input-control" placeholder="e.g. SBI Regular Home Loan" value="SBI Regular Home Loan">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="applyProductType">Loan Scheme Category</label>
+              <select id="applyProductType" class="input-control" onchange="app.handleSchemeCategoryChange(this.value)" required>
+                <option value="personal_loan">Personal Loan</option>
+                <option value="home_loan">Home Loan</option>
+                <option value="vehicle_loan">Vehicle Loan</option>
+                <option value="education_loan">Education Loan</option>
+                <option value="business_loan">Business Loan</option>
+                <option value="gold_loan">Gold Loan</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="applyEmployment">Employment Type</label>
+              <select id="applyEmployment" class="input-control" required>
+                <option value="salaried">Salaried</option>
+                <option value="self_employed">Self Employed</option>
+                <option value="unemployed">Unemployed</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="applyAmount">Requested Amount (₹)</label>
+              <input type="number" id="applyAmount" class="input-control" placeholder="e.g. 25000, 500000" min="1" step="any" required value="500000" oninput="app.recalculateEmiPreview()">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="applyTenure">Tenure (Months)</label>
+              <input type="number" id="applyTenure" class="input-control" placeholder="36" min="6" max="360" required value="36" oninput="app.recalculateEmiPreview()">
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="applyIncome">Annual Income (₹)</label>
+              <input type="number" id="applyIncome" class="input-control" placeholder="800000" required value="800000">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="applyCreditScore">Credit Score (CIBIL)</label>
+              <input type="number" id="applyCreditScore" class="input-control" placeholder="740" min="300" max="900" required value="740">
+            </div>
+          </div>
+
+          <!-- Dynamic Category Fieldset Container -->
+          <div id="dynamicCategoryFields"></div>
+
+          <div class="form-group" style="margin-top: 1rem;">
+            <label class="form-label" for="applyPurpose">Purpose of Loan</label>
+            <textarea id="applyPurpose" class="input-control" placeholder="Enter loan usage details..." required>Business expansion / Personal use</textarea>
+          </div>
+
+          <!-- Upload Required Verification Documents Section (Compulsory) -->
+          <div class="form-group" style="margin-top: 1.25rem; background: rgba(184, 131, 79, 0.05); border: 1px dashed var(--accent-primary); border-radius: 10px; padding: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+              <label class="form-label" style="font-weight: 700; color: var(--text-primary); margin: 0; display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem;">
+                <i data-lucide="paperclip" style="width:16px; height:16px; color:var(--accent-primary);"></i> Upload Required Verification Documents
+              </label>
+              <span class="status-badge pending" style="font-size: 0.7rem; padding: 0.15rem 0.5rem; background: rgba(209, 73, 73, 0.12); color: var(--rose); border: 1px solid rgba(209, 73, 73, 0.3);">
+                * Compulsory Required
+              </span>
+            </div>
+            <div style="font-size: 0.775rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              Mandatory: You must attach your verification documents (KYC Proof & Income Proof are compulsory). Applications without attached documents cannot be submitted.
+            </div>
+
+            <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
+              <div class="form-group" style="margin: 0;">
+                <label class="form-label" style="font-size:0.75rem; font-weight:600;" for="applyDocKyc">KYC Proof (PAN / Aadhaar) <span style="color:var(--rose);">*</span></label>
+                <input type="file" id="applyDocKyc" class="input-control" accept=".pdf,.png,.jpg,.jpeg" required style="padding: 0.35rem 0.5rem; font-size: 0.8rem;">
+              </div>
+              <div class="form-group" style="margin: 0;">
+                <label class="form-label" style="font-size:0.75rem; font-weight:600;" for="applyDocIncome">Income Proof (Salary Slips / ITR) <span style="color:var(--rose);">*</span></label>
+                <input type="file" id="applyDocIncome" class="input-control" accept=".pdf,.png,.jpg,.jpeg" required style="padding: 0.35rem 0.5rem; font-size: 0.8rem;">
+              </div>
+            </div>
+
+            <div class="form-grid" style="grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group" style="margin: 0;">
+                <label class="form-label" style="font-size:0.75rem; font-weight:600;" for="applyDocBank">Bank Statement (Last 6 Months)</label>
+                <input type="file" id="applyDocBank" class="input-control" accept=".pdf,.png,.jpg,.jpeg" style="padding: 0.35rem 0.5rem; font-size: 0.8rem;">
+              </div>
+              <div class="form-group" style="margin: 0;">
+                <label class="form-label" style="font-size:0.75rem; font-weight:600;" for="applyDocCollateral">Property / Collateral / Other Doc</label>
+                <input type="file" id="applyDocCollateral" class="input-control" accept=".pdf,.png,.jpg,.jpeg" style="padding: 0.35rem 0.5rem; font-size: 0.8rem;">
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Estimated EMI Calculator -->
+          <div class="emi-calculator-preview">
+            <div>
+              <div class="emi-val" id="emiDisplayVal">₹16,250</div>
+              <div class="emi-lbl">Est. Monthly EMI (@ 10.49%)</div>
+            </div>
+          </div>
+
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="app.hideModal('applyLoanModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Application</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DOCUMENT UPLOAD & MANAGER (/loans/{id}/documents) -->
+  <div class="modal-backdrop" id="documentModal">
+    <div class="modal-card" style="max-width: 880px; width: 95%;">
+      <div class="modal-header">
+        <div>
+          <h3 id="docModalTitle">Application Documents</h3>
+          <div style="font-size:0.85rem; color:var(--text-muted);" id="docModalSubtitle">Upload & Verify Checklist</div>
+        </div>
+        <button class="modal-close" onclick="app.hideModal('documentModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        
+        <!-- Upload Form -->
+        <form id="docUploadForm" onsubmit="app.handleUploadDocument(event)" style="margin-bottom: 1.5rem;" class="doc-upload-box">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="docCategorySelect">Document Category</label>
+              <select id="docCategorySelect" class="input-control" required>
+                <option value="kyc">KYC Document (PAN/Aadhaar)</option>
+                <option value="income">Income Document (Salary Slip/ITR)</option>
+                <option value="bank">Bank Document (Statement/Passbook)</option>
+                <option value="loan_specific">Loan Specific Document</option>
+                <option value="collateral">Collateral / Property Deed</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="docFileInput">Choose Document File (PDF / PNG / JPG)</label>
+              <input type="file" id="docFileInput" class="input-control" required accept=".pdf,.png,.jpg,.jpeg">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">
+            <i data-lucide="upload"></i> Upload Document
+          </button>
+        </form>
+
+        <div id="documentsContainer"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="app.hideModal('documentModal')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ADMIN UNDERWRITING & SANCTIONING -->
+  <div class="modal-backdrop" id="reviewLoanModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="modalLoanIdTitle">Review & Underwrite Loan</h3>
+          <div style="font-size:0.85rem; color:var(--text-muted);" id="modalApplicantDesc">Applicant Info</div>
+        </div>
+        <button class="modal-close" onclick="app.hideModal('reviewLoanModal')">&times;</button>
+      </div>
+      <form id="reviewLoanForm" onsubmit="event.preventDefault();">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="adminSanctionAmount">Sanctioned Amount (₹)</label>
+              <input type="number" id="adminSanctionAmount" class="input-control" placeholder="e.g. 25000, 500000" min="1" step="any">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="adminInterestRate">Offered Interest Rate (% p.a.)</label>
+              <input type="number" id="adminInterestRate" class="input-control" placeholder="10.5" step="0.05" min="5" max="30">
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <label class="form-label" style="margin-bottom: 0;">Applicant Uploaded Documents</label>
+              <span class="status-badge" id="reviewDocsCountBadge" style="font-size:0.75rem;">0 Attached</span>
+            </div>
+            <div id="reviewLoanDocsList" style="background: rgba(0,0,0,0.2); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.75rem; max-height: 200px; overflow-y: auto;">
+              <div style="font-size:0.85rem; color:var(--text-muted); text-align:center;">No documents uploaded yet.</div>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top: 1rem;">
+            <label class="form-label" for="adminNoteInput">Admin Decision Notes / Underwriter Remarks</label>
+            <textarea id="adminNoteInput" class="input-control" placeholder="Enter remarks (e.g. 'Verified KYC and income proofs. Approved with 10.5% interest rate.')"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer" id="reviewModalFooter">
+          <button type="button" class="btn btn-secondary" onclick="app.hideModal('reviewLoanModal')">Close</button>
+          <button type="button" class="btn btn-danger" onclick="app.handleRejectLoan()"><i data-lucide="x-circle"></i> Reject Application</button>
+          <button type="button" class="btn btn-success" onclick="app.handleApproveLoan()"><i data-lucide="check-circle"></i> Approve & Issue Sanction</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: DOCUMENT INLINE INSPECTION & PREVIEW -->
+  <div class="modal-backdrop" id="docPreviewModal" style="z-index: 1200;">
+    <div class="modal-card" style="max-width: 900px; width: 95vw; height: 90vh; max-height: 90vh; display: flex; flex-direction: column;">
+      <div class="modal-header" style="flex-shrink: 0;">
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+          <div>
+            <h3 id="previewDocTitle" style="margin-bottom: 0.2rem; font-size: 1.15rem;">Document Preview</h3>
+            <div style="font-size:0.8rem; color:var(--text-muted);" id="previewDocMeta">Category • Type • Loan #</div>
+          </div>
+          <span id="docPreviewStatusBadge"></span>
+        </div>
+        <button class="modal-close" onclick="app.hideModal('docPreviewModal')">&times;</button>
+      </div>
+
+      <div class="modal-body" style="flex: 1; overflow: hidden; padding: 0.75rem; display: flex; flex-direction: column; background: #0f172a;">
+        <div id="docViewerFrameContainer" style="flex: 1; width: 100%; height: 100%; border-radius: 8px; display: flex; align-items: center; justify-content: center; overflow: auto;">
+          <div style="color: var(--text-muted); font-size: 0.9rem;">Loading document...</div>
+        </div>
+
+        <div id="docPreviewDecisionToolbar" style="margin-top: 0.75rem; padding: 0.75rem; background: var(--bg-card, #1e293b); border: 1px solid var(--border-color); border-radius: 8px; display: flex; gap: 0.75rem; align-items: center; justify-content: space-between; flex-wrap: wrap;">
+          <div style="flex: 1; min-width: 240px;">
+            <input type="text" id="docVerifyNoteInput" class="input-control" placeholder="Underwriter Note (e.g. 'PAN card verified against NSDL')" style="margin: 0; font-size: 0.85rem; padding: 0.4rem 0.75rem;">
+          </div>
+          <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <button type="button" class="btn btn-secondary btn-sm" id="btnDownloadDocFromPreview">
+              <i data-lucide="download"></i> Download File
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="app.decideDocFromPreview('rejected')">
+              <i data-lucide="x"></i> Reject Document
+            </button>
+            <button type="button" class="btn btn-success btn-sm" onclick="app.decideDocFromPreview('verified')">
+              <i data-lucide="check"></i> Approve & Verify
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Permanent Floating AI Assistant FAB & Drawer Widget Container -->
+  <button class="chat-fab" id="chatFab" onclick="app.toggleChatWidget()" title="AI Loan Assistant" style="display: flex;">
+    <svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-bot"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>
+  </button>
+  
+  <div class="chat-widget-panel" id="chatWidgetContainer" style="display: none;"></div>
+
+  <!-- Global Toast Notifications Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Lucide Icons -->
+  <script src="js/lucide.min.js"></script>
+
+  <!-- Application Scripts -->
+  <script src="js/background.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/mockData.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
