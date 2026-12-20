@@ -94,40 +94,40 @@ flowchart TB
     <td align="center" width="33%">
       <img src="frontend/assets/images/loan_home_banner.jpg" alt="Home Loan" width="240" /><br />
       <strong>Home Loan / Housing Finance</strong><br />
-      <sub>Base Rate: <b>8.40% p.a.</b> &bull; ₹5L – ₹5Cr</sub><br />
-      <sub>Tenure: 60–360 mos &bull; CIBIL ≥ 650 &bull; FOIR ≤ 55%</sub>
+      <sub>Base Rate: <b>8.40% p.a.</b> • ₹5L – ₹5Cr</sub><br />
+      <sub>Tenure: 60–360 mos • CIBIL ≥ 650 • FOIR ≤ 55%</sub>
     </td>
     <td align="center" width="33%">
       <img src="frontend/assets/images/gold_loan.jpg" alt="Gold Loan" width="240" /><br />
       <strong>Gold Loan</strong><br />
-      <sub>Base Rate: <b>8.75% p.a.</b> &bull; ₹10K – ₹50L</sub><br />
-      <sub>Tenure: 3–36 mos &bull; 18K–24K &bull; Up to 75% RBI LTV</sub>
+      <sub>Base Rate: <b>8.75% p.a.</b> • ₹10K – ₹50L</sub><br />
+      <sub>Tenure: 3–36 mos • 18K–24K • Up to 75% RBI LTV</sub>
     </td>
     <td align="center" width="33%">
       <img src="frontend/assets/images/vehicle_loan.jpg" alt="Vehicle Loan" width="240" /><br />
       <strong>Vehicle / Car Loan</strong><br />
-      <sub>Base Rate: <b>8.95% p.a.</b> &bull; ₹50K – ₹1Cr</sub><br />
-      <sub>Tenure: 12–84 mos &bull; CIBIL ≥ 650 &bull; FOIR ≤ 50%</sub>
+      <sub>Base Rate: <b>8.95% p.a.</b> • ₹50K – ₹1Cr</sub><br />
+      <sub>Tenure: 12–84 mos • CIBIL ≥ 650 • FOIR ≤ 50%</sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="33%">
       <img src="frontend/assets/images/education_loan.jpg" alt="Education Loan" width="240" /><br />
       <strong>Education Loan</strong><br />
-      <sub>Base Rate: <b>9.25% p.a.</b> &bull; ₹50K – ₹1.5Cr</sub><br />
-      <sub>Tenure: 12–180 mos &bull; Moratorium &amp; Co-Applicant</sub>
+      <sub>Base Rate: <b>9.25% p.a.</b> • ₹50K – ₹1.5Cr</sub><br />
+      <sub>Tenure: 12–180 mos • Moratorium & Co-Applicant</sub>
     </td>
     <td align="center" width="33%">
       <img src="frontend/assets/images/personal_loan.jpg" alt="Personal Loan" width="240" /><br />
       <strong>Personal Loan</strong><br />
-      <sub>Base Rate: <b>10.99% p.a.</b> &bull; ₹25K – ₹40L</sub><br />
-      <sub>Tenure: 6–60 mos &bull; Unsecured &bull; FOIR ≤ 45%</sub>
+      <sub>Base Rate: <b>10.99% p.a.</b> • ₹25K – ₹40L</sub><br />
+      <sub>Tenure: 6–60 mos • Unsecured • FOIR ≤ 45%</sub>
     </td>
     <td align="center" width="33%">
       <img src="frontend/assets/images/business_loan.jpg" alt="Business / MSME Loan" width="240" /><br />
       <strong>Business / MSME Loan</strong><br />
-      <sub>Base Rate: <b>11.50% p.a.</b> &bull; ₹1L – ₹2Cr</sub><br />
-      <sub>Tenure: 12–84 mos &bull; DSCR ≥ 1.25 &bull; FOIR ≤ 60%</sub>
+      <sub>Base Rate: <b>11.50% p.a.</b> • ₹1L – ₹2Cr</sub><br />
+      <sub>Tenure: 12–84 mos • DSCR ≥ 1.25 • FOIR ≤ 60%</sub>
     </td>
   </tr>
 </table>
@@ -136,33 +136,119 @@ flowchart TB
 
 ## ML & GenAI Pipeline
 
+### End-to-End Inference & Grounded GenAI Flow
+
+```mermaid
+flowchart LR
+    IN["Applicant Profile<br/>(13 Raw Inputs)"] --> VAL["1. Input Validation<br/>& Feature Engineering<br/>(10 Num + 3 Cat -> 23 Dim)"]
+    VAL --> ELIG{"2. Hard Eligibility<br/>Policy Gates<br/>(6 Rules)"}
+    ELIG -->|Failed Any Gate| REJ["REJECTED<br/>+ Counterfactual Reasons"]
+    ELIG -->|All Passed| RISK["3. Calibrated Risk Model<br/>XGBoost x 3 Isotonic CV<br/>(PD & Risk Band)"]
+    RISK --> CAND["4. Candidate Matcher<br/>39 Products | 15 Lenders<br/>8 Loan Types"]
+    CAND --> PRICE["5. Risk-Adjusted Pricing<br/>+ FOIR Filter <= 50%"]
+    PRICE --> SCORE["6. Weighted Ranking<br/>Top 3 Ranked Offers"]
+    SCORE --> GENAI["7. GenAI Advisory Layer<br/>/explanation | /summarize | /chat"]
+    REJ --> GENAI
+```
+
 ```mermaid
 sequenceDiagram
     actor User as Borrower / Applicant
-    participant ML as ML Pipeline (/api/v1/recommend)
-    participant Risk as XGBoost + Calibrator
+    participant ML as ML Engine (/api/v1/recommend)
+    participant Risk as XGBoost + Isotonic Calibrator
     participant Price as Pricing & FOIR Engine
-    participant AI as GenAI Advisory (/explanation, /summarize, /chat)
+    participant AI as GenAI Advisory (Phases 1-3)
 
-    User->>ML: Financial & Loan Profile JSON
-    ML->>ML: Validate bounds & engineer ratios (DTI, EMI ratio)
-    ML->>ML: Apply hard policy eligibility gates
-    ML->>Risk: Predict Probability of Default (PD)
-    Risk-->>ML: PD + Risk Band (LOW / MEDIUM / HIGH)
-    ML->>Price: Price 39 products (+0% / +2% / +4% risk premium) & filter FOIR <= 50%
-    Price-->>ML: Composite Score (Need 25% | Affordability 25% | Risk 20% | Cost 20% | Tenure 10%)
-    ML-->>User: Top Ranked Offers + Risk & Affordability Summary
-    User->>AI: Request Explanation, Summary, or Q&A
-    AI-->>User: Grounded Insights (Gemini or Deterministic Fallback)
+    User->>ML: Financial & Loan Profile JSON (13 fields)
+    ML->>ML: Validate bounds & compute 5 financial ratios / flags
+    ML->>ML: Evaluate 6 hard policy gates (Age, Income, CIBIL, Tenure, FOIR, Active Loans)
+    ML->>Risk: Transform via ColumnTransformer (23 features) -> Predict PD
+    Risk-->>ML: Calibrated PD & Risk Band (LOW / MEDIUM / HIGH)
+    ML->>Price: Price candidates (+0% / +2% / +4% spread) & enforce FOIR <= 50%
+    Price-->>ML: Composite Utility Score -> Select Top 3 Ranked Offers
+    ML-->>User: Validated LoanRecommendationResponse JSON
+    User->>AI: POST /explanation, /summarize, or /chat
+    AI-->>User: Filtered Drivers & Grounded Response (Gemini or Deterministic Fallback)
 ```
 
-| Stage | Module | Responsibility |
-| ----- | ------ | -------------- |
-| **Input Validation** | `ml/src/data/validator.py` | Bounds checking across age, income, CIBIL (`300–900`), tenure (`6–360`), and loan purpose |
-| **Risk Scoring** | `ml/src/risk/predict.py` | Calibrated `XGBoost` classifier (`risk_model.joblib` + `preprocessor.joblib`) with `FallbackRiskPredictor` |
-| **Pricing & FOIR** | `ml/src/pricing/` & `ml/src/affordability/` | Risk-adjusted interest spread, reducing-balance EMI calculation, and `50%` max FOIR enforcement |
-| **Weighted Ranking** | `ml/src/recommendation/` | Evaluates 39 lender products across 15 institutions and ranks the top 3 matches |
-| **GenAI Advisory** | `backend/genai/` | Risk-driver formatter (`/explanation`), Gemini summarizer (`/summarize`), and strictly grounded Q&A (`/chat`) |
+---
+
+### Model Architecture, Training & Statistical Configuration
+
+| Component | Verified Specifications & Statistical Parameters |
+| --------- | ------------------------------------------------ |
+| **Base Risk Model** | `XGBClassifier` (`eval_metric="auc"`, `n_estimators=400`, `max_depth=4`, `learning_rate=0.05`, `subsample=0.8`, `colsample_bytree=0.8`, `min_child_weight=5`, `gamma=1.0`, `reg_alpha=0.1`, `reg_lambda=1.0`) |
+| **Probability Calibration** | `CalibratedClassifierCV` (`method="isotonic"`, `cv=3` folds -> `3` calibrated ensemble estimators persisted in `ml/models/risk_model/risk_model.joblib`) |
+| **Class Imbalance Weighting** | Trained `scale_pos_weight = 18.39` (`n_neg / n_pos`), matching a `~5.16%` empirical default prevalence in the training distribution |
+| **Feature Preprocessing** | `ColumnTransformer` (`preprocessor.joblib`): **13 raw inputs** (`10` numerical via `StandardScaler` + `3` categorical via `OneHotEncoder`) -> **23 transformed features** |
+| **Evaluation Metrics (`train.py`)** | Stratified `80% / 20%` split + **5-fold `StratifiedKFold` CV (`roc_auc`)** + held-out **ROC-AUC**, **Average Precision (PR-AUC)**, **Brier Score Loss**, **10-bin Calibration Curve**, & **Confusion Matrix** *(evaluated on external CSV at training time)* |
+| **Lender Catalog Statistics** | `39` loan products across `15` partner lenders & `8` loan categories (`8.15% – 15.00%` base APR range in `ml/data/raw/loan_products.json`) |
+
+---
+
+### Mathematical & Financial Formulas Used
+
+#### 1. Engineered Financial Ratios & Risk Scoring (`ml/src/features/` & `ml/src/risk/`)
+
+$$
+\text{existing\_emi\_ratio} = \frac{\text{existing\_monthly\_emi}}{\text{monthly\_income}}, \qquad \text{loan\_to\_annual\_income} = \frac{\text{requested\_loan\_amount}}{12 \times \text{monthly\_income}}
+$$
+
+$$
+\text{credit\_income\_composite} = \left(\frac{\text{credit\_score}}{900}\right)\left(\frac{\text{monthly\_income}}{100{,}000}\right), \qquad \text{debt\_burden\_index} = \frac{\text{existing\_monthly\_emi}}{\text{monthly\_income}} \times (1 + 0.1 \times N_{\text{active\_loans}})
+$$
+
+- **Risk Band Thresholds & Spreads (`ml/config.yaml`):** `LOW` (`PD < 0.05`, `+0.0%`) | `MEDIUM` (`0.05 <= PD < 0.15`, `+2.0%`) | `HIGH` (`PD >= 0.15`, `+4.0%`), with `risk_score = 1 - PD`.
+- **Logistic Fallback (`FallbackRiskPredictor` when model artifacts are absent):**
+
+$$
+z = -3.0 + \frac{750 - \text{credit\_score}}{150} + 1.5 \cdot \text{existing\_emi\_ratio} + 0.2 \cdot N_{\text{active\_loans}}, \qquad \text{PD} = \text{clip}\!\left(\frac{1}{1 + e^{-z}},\, 0.01,\, 0.95\right)
+$$
+
+#### 2. Reducing-Balance EMI & FOIR Affordability (`ml/src/pricing/`, `ml/src/affordability/`, `backend/eligibility_engine.py`)
+
+$$
+r_{\text{personalised}} = r_{\text{base}} + \Delta_{\text{risk}}(\text{band}), \qquad r = \frac{r_{\text{personalised}}}{12 \times 100}, \qquad \text{EMI} = \frac{P \cdot r \cdot (1 + r)^n}{(1 + r)^n - 1}
+$$
+
+$$
+\text{EMI}_{\text{max,total}} = \text{monthly\_income} \times \text{max\_foir}, \qquad \text{EMI}_{\text{max,new}} = \max\!\left(0,\; \text{EMI}_{\text{max,total}} - \text{existing\_monthly\_emi}\right)
+$$
+
+*(ML pipeline enforces `max_foir = 0.50`; backend scheme underwriting applies `45% – 70%` per scheme and inverts the PMT equation for maximum eligible principal.)*
+
+#### 3. Multi-Criteria Offer Scoring & Dynamic Weights (`ml/src/recommendation/scoring.py`)
+
+$$
+s_{\text{need}} = \min\!\left(\frac{\text{offer\_amount}}{\text{requested\_amount}},\, 1\right), \qquad s_{\text{afford}} = \min\!\left(\frac{\max(0,\, \text{EMI}_{\text{max,new}} - \text{EMI})}{\text{EMI}_{\text{max,new}}},\, 1\right), \qquad s_{\text{risk}} = 1 - \text{PD}
+$$
+
+$$
+s_{\text{cost}} = 1 - \frac{I_{\text{total}} - I_{\min}}{I_{\max} - I_{\min}}, \qquad s_{\text{tenure}} = \max\!\left(0,\; 1 - \frac{|\text{tenure} - \text{preferred\_tenure}|}{\text{preferred\_tenure}}\right)
+$$
+
+$$
+S_{\text{composite}} = w_{\text{need}} s_{\text{need}} + w_{\text{afford}} s_{\text{afford}} + w_{\text{risk}} s_{\text{risk}} + w_{\text{cost}} s_{\text{cost}} + w_{\text{tenure}} s_{\text{tenure}}
+$$
+
+<details>
+<summary><strong>Dynamic Preference Weights &amp; GenAI Trust-Boundary Rules</strong></summary>
+
+| Preference Mode | `need_match` | `affordability` | `risk_fit` | `cost` | `tenure_preference` |
+| --------------- | :----------: | :-------------: | :--------: | :----: | :-----------------: |
+| `DEFAULT` (`config.yaml`) | `0.25` | `0.25` | `0.20` | `0.20` | `0.10` |
+| `LOWEST_EMI` | `0.15` | `0.45` | `0.10` | `0.25` | `0.05` |
+| `SHORTEST_TENURE` | `0.10` | `0.15` | `0.10` | `0.20` | `0.45` |
+| `LOWEST_TOTAL_COST` | `0.15` | `0.20` | `0.10` | `0.45` | `0.10` |
+| `REQUIRED_AMOUNT` | `0.45` | `0.25` | `0.10` | `0.15` | `0.05` |
+
+| GenAI Stage | Endpoint | Grounding & Fallback Behavior |
+| ----------- | -------- | ----------------------------- |
+| **Phase 1: Explanation** | `POST /explanation` | Filters drivers (`abs(impact) >= 0.01`), sorts descending, caps at `TOP_SHAP_FEATURES = 4`, strips raw SHAP numbers, and appends deterministic FOIR/eligibility prose (`backend/genai/explanation.py`). |
+| **Phase 2: Summarizer** | `POST /summarize` | Prompts Gemini (`GEMINI_MODEL`, default `gemini-3.5-flash-lite`) under strict `< 80 words` factual rules; falls back deterministically when `GEMINI_API_KEY` is absent or unavailable. |
+| **Phase 3: Chatbot** | `POST /chat` | Re-runs `generate_shap_explanation()` server-side, excludes `product_id` and raw SHAP `impact` from context JSON, and falls back to a **10-intent deterministic responder** (`ranking`, `comparison`, `emi`, `interest_rate`, `risk_band`, `credit_score`, `eligibility`, `suitability`, `affordability`, `approval_safety`). |
+
+</details>
 
 ---
 
@@ -184,15 +270,15 @@ sequenceDiagram
 
 ## Tech Stack
 
-| Layer | Technologies |
-| ----- | ------------ |
-| **Backend API** | FastAPI, Uvicorn (ASGI), Pydantic v2 |
-| **Database & ORM** | SQLAlchemy 2.0, SQLite (WAL mode by default), PostgreSQL ready (`DATABASE_URL`) |
-| **Security & RBAC** | `python-jose` (JWT HS256), `bcrypt`, 3-factor bank passkey authentication |
-| **ML & Data** | XGBoost, Scikit-Learn (`CalibratedClassifierCV`, `ColumnTransformer`), Joblib, Pandas, NumPy, PyYAML |
-| **GenAI** | `google-genai` (Gemini API) + deterministic rule-based & 10-intent fallbacks |
-| **Frontend SPA** | Vanilla HTML5, CSS3, ES6+ JavaScript (`frontend/`), Lucide Icons, HTML5 Canvas |
-| **Testing** | Pytest, FastAPI `TestClient` (`httpx`) |
+| Layer                     | Technologies                                                                                             |
+| ------------------------- | -------------------------------------------------------------------------------------------------------- |
+| **Backend API**     | FastAPI, Uvicorn (ASGI), Pydantic v2                                                                     |
+| **Database & ORM**  | SQLAlchemy 2.0, SQLite (WAL mode by default), PostgreSQL ready (`DATABASE_URL`)                        |
+| **Security & RBAC** | `python-jose` (JWT HS256), `bcrypt`, 3-factor bank passkey authentication                            |
+| **ML & Data**       | XGBoost, Scikit-Learn (`CalibratedClassifierCV`, `ColumnTransformer`), Joblib, Pandas, NumPy, PyYAML |
+| **GenAI**           | `google-genai` (Gemini API) + deterministic rule-based & 10-intent fallbacks                           |
+| **Frontend SPA**    | Vanilla HTML5, CSS3, ES6+ JavaScript (`frontend/`), Lucide Icons, HTML5 Canvas                         |
+| **Testing**         | Pytest, FastAPI `TestClient` (`httpx`)                                                               |
 
 ---
 
@@ -338,19 +424,19 @@ The Login page (`#/login`) provides one-click **Quick Demo Access** buttons to p
 <details>
 <summary><strong>Partner Bank Admin Passkeys (11 Seeded Institutions — Password: <code>Admin@123</code>)</strong></summary>
 
-| Bank | Email | Bank Passkey |
-| ---- | ----- | ------------ |
-| State Bank of India (SBI) | `sbi.admin@loanapp.com` | `SBI@Pass#2026` |
-| HDFC Bank | `hdfc.admin@loanapp.com` | `HDFC@Pass#2026` |
-| ICICI Bank | `icici.admin@loanapp.com` | `ICICI@Pass#2026` |
-| Axis Bank | `axis.admin@loanapp.com` | `AXIS@Pass#2026` |
-| Kotak Mahindra Bank | `kotak.admin@loanapp.com` | `KOTAK@Pass#2026` |
-| Bank of Baroda | `bob.admin@loanapp.com` | `BOB@Pass#2026` |
-| Union Bank of India | `union.admin@loanapp.com` | `UNION@Pass#2026` |
-| Tata Capital | `tata.admin@loanapp.com` | `TATA@Pass#2026` |
-| Bajaj Finance | `bajaj.admin@loanapp.com` | `BAJAJ@Pass#2026` |
-| Muthoot Finance | `muthoot.admin@loanapp.com` | `MUTHOOT@Pass#2026` |
-| LIC Housing Finance | `lic.admin@loanapp.com` | `LIC@Pass#2026` |
+| Bank                      | Email                         | Bank Passkey          |
+| ------------------------- | ----------------------------- | --------------------- |
+| State Bank of India (SBI) | `sbi.admin@loanapp.com`     | `SBI@Pass#2026`     |
+| HDFC Bank                 | `hdfc.admin@loanapp.com`    | `HDFC@Pass#2026`    |
+| ICICI Bank                | `icici.admin@loanapp.com`   | `ICICI@Pass#2026`   |
+| Axis Bank                 | `axis.admin@loanapp.com`    | `AXIS@Pass#2026`    |
+| Kotak Mahindra Bank       | `kotak.admin@loanapp.com`   | `KOTAK@Pass#2026`   |
+| Bank of Baroda            | `bob.admin@loanapp.com`     | `BOB@Pass#2026`     |
+| Union Bank of India       | `union.admin@loanapp.com`   | `UNION@Pass#2026`   |
+| Tata Capital              | `tata.admin@loanapp.com`    | `TATA@Pass#2026`    |
+| Bajaj Finance             | `bajaj.admin@loanapp.com`   | `BAJAJ@Pass#2026`   |
+| Muthoot Finance           | `muthoot.admin@loanapp.com` | `MUTHOOT@Pass#2026` |
+| LIC Housing Finance       | `lic.admin@loanapp.com`     | `LIC@Pass#2026`     |
 
 </details>
 
@@ -420,71 +506,71 @@ Crediwise/
 ## API Reference
 
 <details>
-<summary><strong>1. Authentication &amp; Partner Banks (<code>/auth</code>)</strong></summary>
+<summary><strong>1. Authentication & Partner Banks (<code>/auth</code>)</strong></summary>
 
-| Method | Route | Access | Description |
-| ------ | ----- | ------ | ----------- |
-| `GET` | `/auth/banks` | Public | List active partner banks |
-| `POST` | `/auth/register` | Public | Register a new borrower account |
-| `POST` | `/auth/login` | Public | Borrower or Super Admin login → JWT token |
-| `POST` | `/auth/admin-login` | Public | 3-factor login (`email` + `password` + `bank_passkey`) for Bank Admins |
-| `GET` | `/auth/me` | Authenticated | Current user profile &amp; assigned bank metadata |
-
-</details>
-
-<details>
-<summary><strong>2. Loan Schemes, Eligibility &amp; Applications (<code>/loans</code>)</strong></summary>
-
-| Method | Route | Access | Description |
-| ------ | ----- | ------ | ----------- |
-| `GET` | `/loans/schemes` | Public | List all 6 loan schemes with policy rules &amp; document checklists |
-| `GET` | `/loans/schemes/{loan_type}` | Public | Specific loan scheme rules (`auto_loan` alias supported) |
-| `POST` | `/loans/check-eligibility` | Public | Multi-scheme hard eligibility filter, FOIR &amp; personalized ranking |
-| `POST` | `/loans/apply` | Borrower | Submit loan application with category-specific fields |
-| `GET` | `/loans/my` | Borrower | List logged-in borrower's applications |
-| `GET` | `/loans/{loan_id}` | Owner / Admin | Application detail with attached documents |
-| `POST` | `/loans/{loan_id}/documents` | Owner / Admin | Upload supporting document (`multipart/form-data`) |
-| `GET` | `/loans/{loan_id}/documents` | Owner / Admin | List uploaded documents for an application |
-| `GET` | `/loans/{loan_id}/documents/{doc_id}/view` | Public / Link | In-browser preview of uploaded document |
-| `GET` | `/loans/{loan_id}/documents/{doc_id}/download` | Public / Link | Download uploaded document |
-| `DELETE` | `/loans/{loan_id}/documents/{doc_id}` | Owner / Admin | Delete uploaded document |
+| Method   | Route                 | Access        | Description                                                                  |
+| -------- | --------------------- | ------------- | ---------------------------------------------------------------------------- |
+| `GET`  | `/auth/banks`       | Public        | List active partner banks                                                    |
+| `POST` | `/auth/register`    | Public        | Register a new borrower account                                              |
+| `POST` | `/auth/login`       | Public        | Borrower or Super Admin login → JWT token                                   |
+| `POST` | `/auth/admin-login` | Public        | 3-factor login (`email` + `password` + `bank_passkey`) for Bank Admins |
+| `GET`  | `/auth/me`          | Authenticated | Current user profile &amp; assigned bank metadata                            |
 
 </details>
 
 <details>
-<summary><strong>3. Multi-Tenant Admin &amp; Underwriting (<code>/admin</code>)</strong></summary>
+<summary><strong>2. Loan Schemes, Eligibility & Applications (<code>/loans</code>)</strong></summary>
 
-| Method | Route | Access | Description |
-| ------ | ----- | ------ | ----------- |
-| `GET` | `/admin/profile` | Admin | Active admin profile &amp; bank scope |
-| `GET` | `/admin/banks` | Super Admin | All partner banks with application counts |
-| `GET` | `/admin/loans` | Admin | List/filter/search loans (`?status=`, `?product_type=`, `?search=`, `?bank_id=`) |
-| `GET` | `/admin/loans/{loan_id}` | Admin | Full loan detail (bank-scoped for Bank Admins) |
-| `PATCH`/`PUT`/`POST` | `/admin/loans/{loan_id}/status` | Bank Admin | Update application status (`pending`, `under_review`, `approved`, `rejected`) |
-| `PATCH`/`POST` | `/admin/loans/{loan_id}/approve` | Bank Admin | Approve loan with sanctioned amount, offered rate &amp; note |
-| `PATCH`/`POST` | `/admin/loans/{loan_id}/reject` | Bank Admin | Reject loan with underwriting note |
-| `GET` | `/admin/loans/{loan_id}/documents` | Admin | List applicant documents |
-| `PATCH`/`POST` | `/admin/loans/{loan_id}/documents/{doc_id}/verify` | Bank Admin | Mark document as `verified` or `rejected` |
-| `GET` | `/admin/loans/{loan_id}/documents/{doc_id}/view` | Admin / `?token=` | Inline document preview (with SVG verification sheet fallback) |
-| `GET` | `/admin/loans/{loan_id}/documents/{doc_id}/download` | Admin / `?token=` | Download applicant document |
-| `GET` | `/admin/stats` | Admin | Portfolio KPIs &amp; per-scheme breakdown |
-| `GET` | `/admin/stats/schemes` | Admin | Per-scheme underwriting breakdown |
-| `GET` | `/admin/users` | Admin | List registered borrower accounts |
+| Method     | Route                                            | Access        | Description                                                           |
+| ---------- | ------------------------------------------------ | ------------- | --------------------------------------------------------------------- |
+| `GET`    | `/loans/schemes`                               | Public        | List all 6 loan schemes with policy rules &amp; document checklists   |
+| `GET`    | `/loans/schemes/{loan_type}`                   | Public        | Specific loan scheme rules (`auto_loan` alias supported)            |
+| `POST`   | `/loans/check-eligibility`                     | Public        | Multi-scheme hard eligibility filter, FOIR &amp; personalized ranking |
+| `POST`   | `/loans/apply`                                 | Borrower      | Submit loan application with category-specific fields                 |
+| `GET`    | `/loans/my`                                    | Borrower      | List logged-in borrower's applications                                |
+| `GET`    | `/loans/{loan_id}`                             | Owner / Admin | Application detail with attached documents                            |
+| `POST`   | `/loans/{loan_id}/documents`                   | Owner / Admin | Upload supporting document (`multipart/form-data`)                  |
+| `GET`    | `/loans/{loan_id}/documents`                   | Owner / Admin | List uploaded documents for an application                            |
+| `GET`    | `/loans/{loan_id}/documents/{doc_id}/view`     | Public / Link | In-browser preview of uploaded document                               |
+| `GET`    | `/loans/{loan_id}/documents/{doc_id}/download` | Public / Link | Download uploaded document                                            |
+| `DELETE` | `/loans/{loan_id}/documents/{doc_id}`          | Owner / Admin | Delete uploaded document                                              |
 
 </details>
 
 <details>
-<summary><strong>4. ML Recommendation &amp; GenAI Endpoints (<code>/api/v1</code>, <code>/explanation</code>, <code>/summarize</code>, <code>/chat</code>)</strong></summary>
+<summary><strong>3. Multi-Tenant Admin & Underwriting (<code>/admin</code>)</strong></summary>
 
-| Method | Route | Access | Description |
-| ------ | ----- | ------ | ----------- |
-| `POST` | `/api/v1/recommend` | Public | Full ML pipeline: risk scoring, pricing, affordability, ranking &amp; explanations |
-| `GET` | `/api/v1/health` | Public | ML artifact status (`risk_model`, `risk_preprocessor`, `loan_products`) |
-| `POST` | `/api/v1/reload-models` | Public | Hot-reload ML model &amp; catalog caches from disk |
-| `POST` | `/explanation` | Public | Phase 1 deterministic risk-driver attribution breakdown |
-| `POST` | `/summarize` | Public | Phase 2 executive summary (Gemini + deterministic fallback) |
-| `POST` | `/chat` | Public | Phase 3 backend-grounded Q&amp;A assistant (Gemini + 10-intent fallback) |
-| `GET` | `/health` | Public | Gateway health check (`{"status": "ok", "version": "2.5.0"}`) |
+| Method                     | Route                                                  | Access              | Description                                                                              |
+| -------------------------- | ------------------------------------------------------ | ------------------- | ---------------------------------------------------------------------------------------- |
+| `GET`                    | `/admin/profile`                                     | Admin               | Active admin profile &amp; bank scope                                                    |
+| `GET`                    | `/admin/banks`                                       | Super Admin         | All partner banks with application counts                                                |
+| `GET`                    | `/admin/loans`                                       | Admin               | List/filter/search loans (`?status=`, `?product_type=`, `?search=`, `?bank_id=`) |
+| `GET`                    | `/admin/loans/{loan_id}`                             | Admin               | Full loan detail (bank-scoped for Bank Admins)                                           |
+| `PATCH`/`PUT`/`POST` | `/admin/loans/{loan_id}/status`                      | Bank Admin          | Update application status (`pending`, `under_review`, `approved`, `rejected`)    |
+| `PATCH`/`POST`         | `/admin/loans/{loan_id}/approve`                     | Bank Admin          | Approve loan with sanctioned amount, offered rate &amp; note                             |
+| `PATCH`/`POST`         | `/admin/loans/{loan_id}/reject`                      | Bank Admin          | Reject loan with underwriting note                                                       |
+| `GET`                    | `/admin/loans/{loan_id}/documents`                   | Admin               | List applicant documents                                                                 |
+| `PATCH`/`POST`         | `/admin/loans/{loan_id}/documents/{doc_id}/verify`   | Bank Admin          | Mark document as `verified` or `rejected`                                            |
+| `GET`                    | `/admin/loans/{loan_id}/documents/{doc_id}/view`     | Admin / `?token=` | Inline document preview (with SVG verification sheet fallback)                           |
+| `GET`                    | `/admin/loans/{loan_id}/documents/{doc_id}/download` | Admin / `?token=` | Download applicant document                                                              |
+| `GET`                    | `/admin/stats`                                       | Admin               | Portfolio KPIs &amp; per-scheme breakdown                                                |
+| `GET`                    | `/admin/stats/schemes`                               | Admin               | Per-scheme underwriting breakdown                                                        |
+| `GET`                    | `/admin/users`                                       | Admin               | List registered borrower accounts                                                        |
+
+</details>
+
+<details>
+<summary><strong>4. ML Recommendation & GenAI Endpoints (<code>/api/v1</code>, <code>/explanation</code>, <code>/summarize</code>, <code>/chat</code>)</strong></summary>
+
+| Method   | Route                     | Access | Description                                                                        |
+| -------- | ------------------------- | ------ | ---------------------------------------------------------------------------------- |
+| `POST` | `/api/v1/recommend`     | Public | Full ML pipeline: risk scoring, pricing, affordability, ranking &amp; explanations |
+| `GET`  | `/api/v1/health`        | Public | ML artifact status (`risk_model`, `risk_preprocessor`, `loan_products`)      |
+| `POST` | `/api/v1/reload-models` | Public | Hot-reload ML model &amp; catalog caches from disk                                 |
+| `POST` | `/explanation`          | Public | Phase 1 deterministic risk-driver attribution breakdown                            |
+| `POST` | `/summarize`            | Public | Phase 2 executive summary (Gemini + deterministic fallback)                        |
+| `POST` | `/chat`                 | Public | Phase 3 backend-grounded Q&amp;A assistant (Gemini + 10-intent fallback)           |
+| `GET`  | `/health`               | Public | Gateway health check (`{"status": "ok", "version": "2.5.0"}`)                    |
 
 </details>
 
@@ -502,9 +588,9 @@ Crediwise/
 ## Documentation Guides
 
 - [Frontend Application Guide](frontend/README.md) — Hash routing, offline mock mode & UI components
-- [ML Pipeline & Model Architecture](ml/README.md) — Feature engineering, XGBoost training, pricing & ranking weights
+- [ML Pipeline &amp; Model Architecture](ml/README.md) — Feature engineering, XGBoost training, pricing & ranking weights
 - [GenAI Grounded Chatbot Guide](backend/genai/chatbot/README.md) — Trust boundary, Gemini prompt contract & 10-intent fallback
-- [Backend Architecture & API Guide](docs/BACKEND_ARCHITECTURE_AND_API_GUIDE.md) — Full backend reference, database schema & RBAC design
+- [Backend Architecture &amp; API Guide](docs/BACKEND_ARCHITECTURE_AND_API_GUIDE.md) — Full backend reference, database schema & RBAC design
 - [Automated Test Guide](tests/README.md) — Integration, ML pipeline & multi-tenant audit coverage
 
 ---

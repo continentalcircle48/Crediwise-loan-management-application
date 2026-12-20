@@ -41,6 +41,8 @@ venv.bak/
 
 # Environment / secrets
 .env
+.env*
+!.env.examplegit
 **/.env
 .env.local
 .env.production
