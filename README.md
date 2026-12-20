@@ -191,28 +191,37 @@ sequenceDiagram
 #### 1. Engineered Financial Ratios & Risk Scoring (`ml/src/features/` & `ml/src/risk/`)
 
 $$
-\text{existing\_emi\_ratio} = \frac{\text{existing\_monthly\_emi}}{\text{monthly\_income}}, \qquad \text{loan\_to\_annual\_income} = \frac{\text{requested\_loan\_amount}}{12 \times \text{monthly\_income}}
+\text{EMI Ratio} = \frac{\text{Existing EMI}}{\text{Monthly Income}}, \qquad
+\text{Loan-to-Income} = \frac{\text{Requested Loan}}{12 \times \text{Monthly Income}}
 $$
 
 $$
-\text{credit\_income\_composite} = \left(\frac{\text{credit\_score}}{900}\right)\left(\frac{\text{monthly\_income}}{100{,}000}\right), \qquad \text{debt\_burden\_index} = \frac{\text{existing\_monthly\_emi}}{\text{monthly\_income}} \times (1 + 0.1 \times N_{\text{active\_loans}})
+\text{Credit-Income Index} = \left(\frac{\text{Credit Score}}{900}\right)\left(\frac{\text{Monthly Income}}{100{,}000}\right), \qquad
+\text{Debt Burden Index} = \left(\frac{\text{Existing EMI}}{\text{Monthly Income}}\right)\left(1 + 0.1\,N_{\text{active}}\right)
 $$
 
 - **Risk Band Thresholds & Spreads (`ml/config.yaml`):** `LOW` (`PD < 0.05`, `+0.0%`) | `MEDIUM` (`0.05 <= PD < 0.15`, `+2.0%`) | `HIGH` (`PD >= 0.15`, `+4.0%`), with `risk_score = 1 - PD`.
 - **Logistic Fallback (`FallbackRiskPredictor` when model artifacts are absent):**
 
 $$
-z = -3.0 + \frac{750 - \text{credit\_score}}{150} + 1.5 \cdot \text{existing\_emi\_ratio} + 0.2 \cdot N_{\text{active\_loans}}, \qquad \text{PD} = \text{clip}\!\left(\frac{1}{1 + e^{-z}},\, 0.01,\, 0.95\right)
+z = -3.0 + \frac{750 - \text{Credit Score}}{150} + 1.5 \cdot \text{EMI Ratio} + 0.2 \cdot N_{\text{active}}
+$$
+
+$$
+\text{PD} = \text{clip}\left(\frac{1}{1 + e^{-z}},\, 0.01,\, 0.95\right), \qquad \text{Risk Score} = 1 - \text{PD}
 $$
 
 #### 2. Reducing-Balance EMI & FOIR Affordability (`ml/src/pricing/`, `ml/src/affordability/`, `backend/eligibility_engine.py`)
 
 $$
-r_{\text{personalised}} = r_{\text{base}} + \Delta_{\text{risk}}(\text{band}), \qquad r = \frac{r_{\text{personalised}}}{12 \times 100}, \qquad \text{EMI} = \frac{P \cdot r \cdot (1 + r)^n}{(1 + r)^n - 1}
+r_{\text{personalised}} = r_{\text{base}} + \Delta_{\text{risk}}(\text{band}), \qquad
+r = \frac{r_{\text{personalised}}}{12 \times 100}, \qquad
+\text{EMI} = \frac{P \cdot r \cdot (1 + r)^n}{(1 + r)^n - 1}
 $$
 
 $$
-\text{EMI}_{\text{max,total}} = \text{monthly\_income} \times \text{max\_foir}, \qquad \text{EMI}_{\text{max,new}} = \max\!\left(0,\; \text{EMI}_{\text{max,total}} - \text{existing\_monthly\_emi}\right)
+\text{EMI}_{\max,\text{total}} = \text{Monthly Income} \times \text{FOIR}_{\max}, \qquad
+\text{EMI}_{\max,\text{new}} = \max\left(0,\; \text{EMI}_{\max,\text{total}} - \text{Existing EMI}\right)
 $$
 
 *(ML pipeline enforces `max_foir = 0.50`; backend scheme underwriting applies `45% – 70%` per scheme and inverts the PMT equation for maximum eligible principal.)*
@@ -220,16 +229,21 @@ $$
 #### 3. Multi-Criteria Offer Scoring & Dynamic Weights (`ml/src/recommendation/scoring.py`)
 
 $$
-s_{\text{need}} = \min\!\left(\frac{\text{offer\_amount}}{\text{requested\_amount}},\, 1\right), \qquad s_{\text{afford}} = \min\!\left(\frac{\max(0,\, \text{EMI}_{\text{max,new}} - \text{EMI})}{\text{EMI}_{\text{max,new}}},\, 1\right), \qquad s_{\text{risk}} = 1 - \text{PD}
+s_{\text{need}} = \min\left(\frac{A_{\text{offer}}}{A_{\text{req}}},\, 1\right), \qquad
+s_{\text{afford}} = \min\left(\frac{\max\left(0,\, \text{EMI}_{\max,\text{new}} - \text{EMI}\right)}{\text{EMI}_{\max,\text{new}}},\, 1\right), \qquad
+s_{\text{risk}} = 1 - \text{PD}
 $$
 
 $$
-s_{\text{cost}} = 1 - \frac{I_{\text{total}} - I_{\min}}{I_{\max} - I_{\min}}, \qquad s_{\text{tenure}} = \max\!\left(0,\; 1 - \frac{|\text{tenure} - \text{preferred\_tenure}|}{\text{preferred\_tenure}}\right)
+s_{\text{cost}} = 1 - \frac{I_{\text{total}} - I_{\min}}{I_{\max} - I_{\min}}, \qquad
+s_{\text{tenure}} = \max\left(0,\; 1 - \frac{|T_{\text{offer}} - T_{\text{pref}}|}{T_{\text{pref}}}\right)
 $$
 
 $$
 S_{\text{composite}} = w_{\text{need}} s_{\text{need}} + w_{\text{afford}} s_{\text{afford}} + w_{\text{risk}} s_{\text{risk}} + w_{\text{cost}} s_{\text{cost}} + w_{\text{tenure}} s_{\text{tenure}}
 $$
+
+*(Where `A_offer` and `A_req` are offered & requested amounts, `I` is total interest across candidate offers, and `T_offer` and `T_pref` are offer & preferred tenures.)*
 
 <details>
 <summary><strong>Dynamic Preference Weights &amp; GenAI Trust-Boundary Rules</strong></summary>
